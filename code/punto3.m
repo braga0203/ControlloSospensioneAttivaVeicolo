@@ -12,11 +12,11 @@
 
 %   segnale
 %   w(t) = W * 1(t)     con     |W| <= 5e^-3 m
-WW_star = 5*e^-3;
+WW_star = 5*1e-3;
 
 %   disturbo di uscita
 %   d(t) = D * 1(t)     con     |D| <= 5e^-3 m
-DD_star = 5*e^-3;
+DD_star = 5*1e-3;
 
 %   errore a regime
 e_star = 0.1;
@@ -35,7 +35,7 @@ Mf_star_esp = 60;
 
 %% 4. attenuazione disturbo sull'uscita
 A_d = 10;
-omega_d_min = 0;
+omega_d_min = omega_plot_min        % = 0; impossibile su scala logaritmica 
 omega_d_MAX = 0.8;
 
 %% 5. attenuazione disturbo di misura
@@ -208,6 +208,7 @@ Bnd_n_y = [-A_n; -A_n; 100; 100];
 %% Effetto mappatura specifiche:
 % Grafico Bode utile come riferimento per il loopshaping di L(s) 
 
-figure(1);
+figure(2);
+
 margin(GG,{omega_plot_min,omega_plot_max});
 grid on, zoom on;

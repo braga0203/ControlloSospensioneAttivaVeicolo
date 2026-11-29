@@ -49,8 +49,9 @@ RR_s = max(mu_s_error/G_0,mu_s_dist/G_omega_d_MAX);
 % 2.2   Se (mu_s < 0) sfaserebbe di -180, ma non si prende mai  
  
 %% Modello esteso: nuova rappresentazione del sistema
+figure(3);
 GG_e = RR_s*GG;
-figure(1);
+
 margin(GG_e,{omega_plot_min,omega_plot_max});
 grid on, zoom on;
 
@@ -114,5 +115,18 @@ RR_d = (1 + tau*s)/(1 + alpha * tau*s)*R_high_frequency;
 RR = RR_s*RR_d;
 
 LL = RR*GG; % funzione di anello
+figure(4);
+hold on;
+% attenuazione rumore uscita
+patch(Bnd_d_x, Bnd_d_y,'r','FaceAlpha',0.2,'EdgeAlpha',0); 
+% attenuazione rumore misura
+patch(Bnd_n_x, Bnd_n_y,'r','FaceAlpha',0.2,'EdgeAlpha',0);
+% tempo di assestamento
+patch(Bnd_Ta_x, Bnd_Ta_y,'b','FaceAlpha',0.2,'EdgeAlpha',0);
+
+margin(GG_e,{omega_plot_min,omega_plot_max});
+grid on, zoom on;
+% margine di fase
+patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
 
 margin(LL,{omega_plot_min,omega_plot_max});

@@ -35,7 +35,7 @@ Mf_star_esp = 60;
 
 %% 4. attenuazione disturbo sull'uscita
 A_d = 10;
-omega_d_min = omega_plot_min        % = 0; impossibile su scala logaritmica 
+omega_d_min = omega_plot_min;        % = 0; impossibile su scala logaritmica 
 omega_d_MAX = 0.8;
 
 %% 5. attenuazione disturbo di misura

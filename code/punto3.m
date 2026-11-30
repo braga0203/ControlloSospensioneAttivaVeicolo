@@ -135,14 +135,14 @@ Mf_min  = max(xi_star*100,Mf_star_esp);
 % Spinta dalla bassa frequenza o specifica di assestamento 
 
 omega_Ta_min = omega_plot_min;      % lower bound per il plot
-omega_Ta_max = 460/(Mf_min*T_star); % omega_c >= 460/(Mf*T^*) ~ 4.6 =  omega_c_min
+omega_Ta_max = 172/(Mf_min*T_star); % omega_c >= 460/(Mf*T^*) ~ 4.6 =  omega_c_min
 
 % Specifiche su tempo di assestamento mappate
 % Regione proibita per |L(s)| per specifica tempo di assestamento
 Bnd_Ta_x = [omega_Ta_min; omega_Ta_max; omega_Ta_max; omega_Ta_min];
 Bnd_Ta_y = [0; 0; -150; -150];
 
-omega_c_min = 460/(Mf_min*T_star);  % Abbastanza alta da garantire robustezza 
+omega_c_min = omega_Ta_max;         % Abbastanza alta da garantire robustezza 
 omega_c_max = omega_n_min;          % Inizia banda attenuazione disturbi di misura
 
 phi_up = Mf_min - 180;
@@ -210,5 +210,14 @@ Bnd_n_y = [-A_n; -A_n; 100; 100];
 
 figure(2);
 
+hold on;
+% attenuazione rumore uscita
+patch(Bnd_d_x, Bnd_d_y,'r','FaceAlpha',0.2,'EdgeAlpha',0); 
+% attenuazione rumore misura
+patch(Bnd_n_x, Bnd_n_y,'r','FaceAlpha',0.2,'EdgeAlpha',0);
+% tempo di assestamento ??
+patch(Bnd_Ta_x, Bnd_Ta_y,'b','FaceAlpha',0.2,'EdgeAlpha',0);
 margin(GG,{omega_plot_min,omega_plot_max});
+% margine di fase
+patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
 grid on, zoom on;

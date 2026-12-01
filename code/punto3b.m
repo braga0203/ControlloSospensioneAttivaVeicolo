@@ -43,6 +43,12 @@ G_omega_d_MAX = abs(evalfr(GG,j*omega_d_MAX));
 
 %guadagno regolatore statico
 RR_s = max(mu_s_error/G_0,mu_s_dist/G_omega_d_MAX); 
+% SECONDO SCENARIO DI REGOLATORE e_inf = 0
+% RR_s_2 = RR_s/s; 
+
+% qusto caso aiuta nel ammplicare ed evitare i disturbi a basse frequenze
+% pero fa calare di 20 db il mio guadagno che mi disturba alle alte
+% frequenze?
 
 % Effetti sul diagramma di Bode:
 % 1.    Trasla verticalmente la curva del modulo di |L(jw)|db du 20 log_10 mu_s dB. 
@@ -54,6 +60,7 @@ RR_s = max(mu_s_error/G_0,mu_s_dist/G_omega_d_MAX);
 %% Modello esteso: nuova rappresentazione del sistema [Da decommentare stampa]
 figure(3);
 GG_e = RR_s*GG;
+%GG_e_2 = RR_s_2*GG; SCENARIO errore a 0
 hold on;
 % attenuazione rumore uscita
 patch(Bnd_d_x, Bnd_d_y,'r','FaceAlpha',0.2,'EdgeAlpha',0); 
@@ -245,7 +252,7 @@ grid on, zoom on;
 %   esatta per soddisfare i vincoli al millesimo, ma richiedono la verifica 
 %   preventiva di fattibilità matematica.
 
-scenario='E';
+scenario='A';
 
     fprintf('==========================================================\n');
     fprintf('========================[ Scentario %c ]===================\n',scenario);
@@ -254,7 +261,7 @@ if(scenario=='A')% Scenario A : una rete ritardante
 
     % Scelta arbitraria
     % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
-    omega_c_star = omega_c_min+0.0001;
+    omega_c_star = omega_c_min-2; %non ammissibile
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 5; 
 
@@ -386,10 +393,10 @@ if(scenario=='D')% Scenario D : una rete anticipatrice e una rete ritardatrice
 
     % Scelta arbitraria
     % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
-    omega_c_star_anticipatrice = omega_c_min*5;
+    omega_c_star_anticipatrice = omega_c_min*2.5;
     
     % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
-    omega_c_star_ritardatrice = omega_c_min*5;
+    omega_c_star_ritardatrice =  omega_c_star_anticipatrice / 1.5;
 
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 5; 
@@ -406,7 +413,7 @@ if(scenario=='D')% Scenario D : una rete anticipatrice e una rete ritardatrice
 
     % 3.1 Calcolo amplificazione richiesta dalla rete anticipatrice
     mag_omega_c_star_anticipatrice = abs(evalfr(GG_e,j*omega_c_star_anticipatrice)); % |G(j*omega_c_star)|
-    M_star_anticipatrice = 1/mag_omega_c_star ;% 10^(-mag_omega_c_star_db/20);
+    M_star_anticipatrice = 1/mag_omega_c_star_anticipatrice ;% 10^(-mag_omega_c_star_db/20);
 
     % 3.2 Calcolo amplificazione richiesta dalla rete ritardatrice
     mag_omega_c_star_ritardatrice = abs(evalfr(GG_e,j*omega_c_star_ritardatrice)); % |G(j*omega_c_star)|
@@ -511,13 +518,19 @@ if(scenario=='E')% Scenario E : una rete anticipatrice e due rete ritardatrice
     fprintf('R_high_frequency: %f\n',1/4e3);
     RR_d =  tf_rete_anticipatrice*tf_rete_ritardatrice_1*tf_rete_ritardatrice_2*R_high_frequency;
 
-
-
+    %A differenza della rete anticipatrice (che ha un limite teorico di $90^°$ di anticipo per polo/zero), 
+    % una singola rete ritardatrice può realizzare un'attenuazione $\alpha_r$ teoricamente grande a piacere
+    % semplicemente distanziando zero e polo ($\tau_r$ e $\alpha_r$). 
+    % Concatenare più reti ritardatrici introduce ulteriori zeri e poli al di sotto di $\omega_c^*$,
+    % aumentandone l'effetto di ritardo di fase residuo sulla frequenza di taglio senza alcun beneficio pratico,
+    % complicando inutilmente l'ordine del regolatore.
 
 end
 RR = RR_s*RR_d;
+%RR_2 = RR_s_2*RR_d; % regolatore scenario 2
 
-LL = RR*GG; % funzione di anello
+
+LL = RR*GG;
 figure(4);
 hold on;
 % attenuazione rumore uscita
@@ -532,7 +545,7 @@ margin(LL,{omega_plot_min,omega_plot_max});
 grid on, zoom on;
 patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
 % Salva in formato .fig (riapribile e modificabile in MATLAB)
-%saveas(gcf, 'mio_grafico.fig');
+saveas(gcf, 'scenario_A.fig');
 %
 
 

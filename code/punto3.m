@@ -19,8 +19,10 @@ WW_star = 5*1e-3;
 DD_star = 5*1e-3;
 
 %   errore a regime
-e_star = 0.1;
-
+e_star = 0.1;   %SCENARIO A
+e_star_1 = 0;    %SCENARIO B ->> se gradino un polo nell'origine 
+% guardo con pole(G) se ci sono poli dell'origine nel caso non ci sia 
+% si inserisce un polo nel regolatore statico
 
 %% 2. Sovraelongazione e Tempo di assestamento
 

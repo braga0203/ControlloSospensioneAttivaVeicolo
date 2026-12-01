@@ -25,7 +25,7 @@ e_star = 0.1;
 %% 2. Sovraelongazione e Tempo di assestamento
 
 % Sovraelongazione massima e tempo d'assestamento all'5%
-S_star = 6;
+S_star = 20;
 T_star = 0.28;
 
 %% 3. Margine di fase

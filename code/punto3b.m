@@ -1,5 +1,8 @@
-%% PROGETTAZIONE del regolatori
 
+
+
+%% PROGETTAZIONE del regolatori
+addpath('function');
 %% Regolatore statico
 
 % Il regolatore statico o guadagno statico è la parte del controllore 
@@ -49,20 +52,20 @@ RR_s = max(mu_s_error/G_0,mu_s_dist/G_omega_d_MAX);
 % 2.2   Se (mu_s < 0) sfaserebbe di -180, ma non si prende mai  
  
 %% Modello esteso: nuova rappresentazione del sistema [Da decommentare stampa]
-%figure(3);
+figure(3);
 GG_e = RR_s*GG;
-%hold on;
+hold on;
 % attenuazione rumore uscita
-%patch(Bnd_d_x, Bnd_d_y,'r','FaceAlpha',0.2,'EdgeAlpha',0); 
+patch(Bnd_d_x, Bnd_d_y,'r','FaceAlpha',0.2,'EdgeAlpha',0); 
 % attenuazione rumore misura
-%patch(Bnd_n_x, Bnd_n_y,'r','FaceAlpha',0.2,'EdgeAlpha',0);
+patch(Bnd_n_x, Bnd_n_y,'r','FaceAlpha',0.2,'EdgeAlpha',0);
 % tempo di assestamento ??
-%patch(Bnd_Ta_x, Bnd_Ta_y,'b','FaceAlpha',0.2,'EdgeAlpha',0);
+patch(Bnd_Ta_x, Bnd_Ta_y,'b','FaceAlpha',0.2,'EdgeAlpha',0);
 % margine di fase
 
-%margin(GG_e,{omega_plot_min,omega_plot_max});
-%patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
-%grid on, zoom on;
+margin(GG_e,{omega_plot_min,omega_plot_max});
+patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
+grid on, zoom on;
 
 %% Regolatore dinamico
 
@@ -253,7 +256,7 @@ if(scenario=='A')% Scenario A : una rete ritardante
     % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
     omega_c_star = omega_c_min+0.0001;
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
-    Mf_star = Mf_min + 1; 
+    Mf_star = Mf_min + 5; 
 
     fprintf('==========================================================\n');
     fprintf('============[ Scelta arbitraria ]=========================\n');
@@ -294,7 +297,7 @@ if(scenario=='B')% Scenario B una rete anticipante
     % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
     omega_c_star = omega_c_min*5;
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
-    Mf_star = Mf_min + 1; 
+    Mf_star = Mf_min + 5; 
 
     fprintf('\n==========================================================\n');
     fprintf('============[ Scelta arbitraria ]=========================\n');
@@ -335,7 +338,7 @@ if(scenario=='C')% Scenario BB = C
     % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
     omega_c_star = omega_c_min*30;
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
-    Mf_star = Mf_min + 1; 
+    Mf_star = Mf_min + 5; 
     
     fprintf('\n==========================================================\n');
     fprintf('============[ Scelta arbitraria ]=========================\n');
@@ -389,7 +392,7 @@ if(scenario=='D')% Scenario D : una rete anticipatrice e una rete ritardatrice
     omega_c_star_ritardatrice = omega_c_min*5;
 
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
-    Mf_star = Mf_min + 1; 
+    Mf_star = Mf_min + 5; 
 
     fprintf('\n==========================================================\n');
     fprintf('============[ Scelta arbitraria ]=========================\n');
@@ -446,10 +449,11 @@ if(scenario=='E')% Scenario E : una rete anticipatrice e due rete ritardatrice
     omega_c_star_anticipatrice = omega_c_min*2.5;
 
     % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
+    %omega_c_star_ritardatrice = omega_c_star_anticipatrice / 1.5;
     omega_c_star_ritardatrice = omega_c_star_anticipatrice / 1.5;
 
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
-    Mf_star = Mf_min + 1; 
+    Mf_star = Mf_min + 5; 
 
     fprintf('\n==========================================================\n');
     fprintf('============[ Scelta arbitraria ]=========================\n');
@@ -514,7 +518,7 @@ end
 RR = RR_s*RR_d;
 
 LL = RR*GG; % funzione di anello
-figure;
+figure(4);
 hold on;
 % attenuazione rumore uscita
 patch(Bnd_d_x, Bnd_d_y,'r','FaceAlpha',0.2,'EdgeAlpha',0); 
@@ -530,3 +534,43 @@ patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
 % Salva in formato .fig (riapribile e modificabile in MATLAB)
 %saveas(gcf, 'mio_grafico.fig');
 %
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Verificare che la funzione d'anello LL non violi le zone proibite %%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+WW=WW_star;
+% Funzione di sensitività complementare
+FF = LL/(1+LL);
+
+% Risposta al gradino
+figure(5);
+
+T_simulation = 2*T_star;
+[y_step,t_step] = step(WW*FF, T_simulation);
+plot(t_step,y_step,'b');
+grid on, zoom on, hold on;
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Calcolare e graficare risposta a gradino sistema retroazionato %%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%zone proibite S% e T_a nel dominio del tempo
+LV = evalfr(WW*FF,0);
+
+
+% vincolo sovraelongazione
+patch([0,T_simulation,T_simulation,0],[LV*(1+S_star/100),LV*(1+S_star/100),LV*2,LV*2],'r','FaceAlpha',0.3,'EdgeAlpha',0.5);
+
+% vincolo tempo di assestamento all'1%
+patch([T_star,T_simulation,T_simulation,T_star],[LV*(1-0.05),LV*(1-0.05),0,0],'g','FaceAlpha',0.1,'EdgeAlpha',0.5);
+patch([T_star,T_simulation,T_simulation,T_star],[LV*(1+0.05),LV*(1+0.05),LV*2,LV*2],'g','FaceAlpha',0.1,'EdgeAlpha',0.1);
+
+
+ylim([0,LV*2]);
+
+Legend_step = ["Risposta al gradino"; "Vincolo sovraelongazione"; "Vincolo tempo di assestamento"];
+legend(Legend_step);
+

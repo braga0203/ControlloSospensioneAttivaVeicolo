@@ -48,21 +48,21 @@ RR_s = max(mu_s_error/G_0,mu_s_dist/G_omega_d_MAX);
 % 2.1   Se (mu_s > 0) non altera la forma del diagramma di fase
 % 2.2   Se (mu_s < 0) sfaserebbe di -180, ma non si prende mai  
  
-%% Modello esteso: nuova rappresentazione del sistema
-figure(3);
+%% Modello esteso: nuova rappresentazione del sistema [Da decommentare stampa]
+%figure(3);
 GG_e = RR_s*GG;
-hold on;
+%hold on;
 % attenuazione rumore uscita
-patch(Bnd_d_x, Bnd_d_y,'r','FaceAlpha',0.2,'EdgeAlpha',0); 
+%patch(Bnd_d_x, Bnd_d_y,'r','FaceAlpha',0.2,'EdgeAlpha',0); 
 % attenuazione rumore misura
-patch(Bnd_n_x, Bnd_n_y,'r','FaceAlpha',0.2,'EdgeAlpha',0);
+%patch(Bnd_n_x, Bnd_n_y,'r','FaceAlpha',0.2,'EdgeAlpha',0);
 % tempo di assestamento ??
-patch(Bnd_Ta_x, Bnd_Ta_y,'b','FaceAlpha',0.2,'EdgeAlpha',0);
+%patch(Bnd_Ta_x, Bnd_Ta_y,'b','FaceAlpha',0.2,'EdgeAlpha',0);
 % margine di fase
 
-margin(GG_e,{omega_plot_min,omega_plot_max});
-patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
-grid on, zoom on;
+%margin(GG_e,{omega_plot_min,omega_plot_max});
+%patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
+%grid on, zoom on;
 
 %% Regolatore dinamico
 
@@ -243,6 +243,10 @@ grid on, zoom on;
 %   preventiva di fattibilità matematica.
 
 scenario='E';
+
+    fprintf('==========================================================\n');
+    fprintf('========================[ Scentario %c ]===================\n',scenario);
+    fprintf('==========================================================\n');
 if(scenario=='A')% Scenario A : una rete ritardante
 
     % Scelta arbitraria
@@ -250,21 +254,6 @@ if(scenario=='A')% Scenario A : una rete ritardante
     omega_c_star = omega_c_min+0.0001;
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 1; 
-
-
-    % 3. Calcolo amplicazione richiesta dalla rete anticipatrice
-    mag_omega_c_star = abs(evalfr(GG_e,j*omega_c_star)); % |G(j*omega_c_star)|
-    M_star = 1/mag_omega_c_star ;% 10^(-mag_omega_c_star_db/20);
-
-    % 4. Calcolo anticipo che la rete fornisce per raggiungere il margine di
-    arg_omega_c_star = rad2deg(angle(evalfr(GG_e,j*omega_c_star))); % arg(G(j*omega_c_star))
-    phi_star = Mf_star - 180 - arg_omega_c_star;
-
-    % 5. Verifico condizioni di ammissibilità
-    % Condizioni:
-    %   1. Condizione su fase       : -90 < phi_star < 0
-    %   2. Condizione su modulo     : 0 < M_star < 1 
-    %   2. Condizione fondamentale  : M_star < cosd(phi_star) 
 
     fprintf('==========================================================\n');
     fprintf('============[ Scelta arbitraria ]=========================\n');
@@ -274,35 +263,17 @@ if(scenario=='A')% Scenario A : una rete ritardante
     fprintf('Margine di fase scelto Mf_star: %f\n',Mf_star);
     fprintf('Margine di fase minimo Mf_min: %f\n',Mf_min);
     fprintf('==========================================================\n');
-    fprintf('=======[Caratteristiche rete ritardatrice ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Amplificazione a omega_c_star ([%f]): %f\n',omega_c_star,M_star);
-    fprintf('Sfasamento a omega_c_star ([%f])    : %f\n',omega_c_star,phi_star);
-    fprintf('==========================================================\n');
-    fprintf('==============[Condizioni di ammissibilità ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Condizione su fase         : -90 < phi_star ([%f]) < 0°\n',phi_star);
-    fprintf('Condizione su modulo       : 0   < M_star   ([%f]) < 1\n',M_star);
-    fprintf('Condizione fondamentale    : M_star ([%f]) < cosd(phi_star) ([%f])\n',M_star,cosd(phi_star));
 
-    if  M_star <0 || M_star> 1
-        fprintf('M_star minore di 0 o maggiore di 1: %f\n',M_star);
-        return;
-    end
-    if phi_star <-rad2deg(pi/2) || phi_star >0
-        fprintf('Phi_star minore di 0 o maggiore di 90°: %f\n',phi_star);
-        return;
-    end
+    % 3. Calcolo amplicazione richiesta dalla rete anticipatrice
+    mag_omega_c_star = abs(evalfr(GG_e,j*omega_c_star)); % |G(j*omega_c_star)|
+    M_star = 1/mag_omega_c_star ;% 10^(-mag_omega_c_star_db/20);
 
-    %formule di inversione e controllo sui parametri trovati
-    tau = (cosd(phi_star)-1/M_star)/(omega_c_star*sind(phi_star));
-    alpha_tau = (M_star - cosd(phi_star))/(omega_c_star*sind(phi_star));
+    % 4. Calcolo anticipo che la rete fornisce per raggiungere il margine di
+    arg_omega_c_star = rad2deg(angle(evalfr(GG_e,j*omega_c_star))); % arg(G(j*omega_c_star))
+    phi_star = Mf_star - 180 - arg_omega_c_star;
 
-    alpha = alpha_tau / tau; %ovvia 
-    if min(tau,alpha) < 0
-        fprintf('Valori negativi - alpha: %f; tau: %f\n',alpha,tau);
-        return;
-    end
+    % 5. Verifico condizioni di ammissibilità e restituisco funzioni di trasferimento
+    tf_rete = rete_ritardatrice(omega_c_star,M_star,phi_star);
 
     % Il polo ad alta frequenza R_high_frequency lo scelgo con una duplice consegna
     %       1. Filtrare il rumore di misura ad alta frequenza, 
@@ -314,7 +285,7 @@ if(scenario=='A')% Scenario A : una rete ritardante
 
     R_high_frequency = 1/(1 + s/4e3);
     fprintf('R_high_frequency: %f\n',1/4e3);
-    RR_d = (1 + alpha * tau*s)/(1 + tau*s)*R_high_frequency;
+    RR_d = tf_rete*R_high_frequency;
 
 end
 if(scenario=='B')% Scenario B una rete anticipante
@@ -325,7 +296,14 @@ if(scenario=='B')% Scenario B una rete anticipante
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 1; 
 
-
+    fprintf('\n==========================================================\n');
+    fprintf('============[ Scelta arbitraria ]=========================\n');
+    fprintf('==========================================================\n');
+    fprintf('Frequenza di taglio scelta omega_c: %f\n',omega_c_star);
+    fprintf('Intervallo di frequenze di taglio ammissibili: [%f,%f]\n',omega_c_min,omega_c_max);
+    fprintf('Margine di fase scelto Mf_star: %f\n',Mf_star);
+    fprintf('Margine di fase minimo Mf_min: %f\n',Mf_min);
+    fprintf('==========================================================\n\n');
     % 3. Calcolo amplicazione richiesta dalla rete anticipatrice
     mag_omega_c_star = abs(evalfr(GG_e,j*omega_c_star)); % |G(j*omega_c_star)|
     M_star = 1/mag_omega_c_star ;% 10^(-mag_omega_c_star_db/20);
@@ -334,51 +312,9 @@ if(scenario=='B')% Scenario B una rete anticipante
     arg_omega_c_star = rad2deg(angle(evalfr(GG_e,j*omega_c_star))); % arg(G(j*omega_c_star))
     phi_star = Mf_star - 180 - arg_omega_c_star;
 
-    % 5. Verifico condizioni di ammissibilità
-    % Condizioni:
-    %   1. Condizione su fase       : 0 < phi_star < 90
-    %   2. Condizione su modulo     : 1 < M_star 
-    %   2. Condizione fondamentale  : M_star*cosd(phi_star) > 1
+    % 5. Verifico condizioni di ammissibilità e restituisco funzioni di trasferimento
+    tf_rete = rete_anticipatrice(omega_c_star,M_star,phi_star);
 
-    fprintf('\n==========================================================\n');
-    fprintf('============[ Scelta arbitraria ]=========================\n');
-    fprintf('==========================================================\n');
-    fprintf('Frequenza di taglio scelta omega_c: %f\n',omega_c_star);
-    fprintf('Intervallo di frequenze di taglio ammissibili: [%f,%f]\n',omega_c_min,omega_c_max);
-    fprintf('Margine di fase scelto Mf_star: %f\n',Mf_star);
-    fprintf('Margine di fase minimo Mf_min: %f\n',Mf_min);
-    fprintf('==========================================================\n');
-    fprintf('=======[Caratteristiche rete anticipatrice ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Amplificazione a omega_c_star ([%f]): %f\n',omega_c_star,M_star);
-    fprintf('Sfasamento a omega_c_star ([%f])    : %f\n',omega_c_star,phi_star);
-    fprintf('==========================================================\n');
-    fprintf('==============[Condizioni di ammissibilità ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Condizione su fase         : 0° < phi_star ([%f]) < 90°\n',phi_star);
-    fprintf('Condizione su modulo       : 1  < M_star   ([%f])\n',M_star);
-    fprintf('Condizione fondamentale    : 1  < M_star*cosd(phi_star) = ([%f])\n',(M_star*cosd(phi_star)));
-    fprintf('==========================================================\n');
-    if M_star < 1
-        fprintf('M_star minore di 1: %f\n',M_star);
-        return;
-    end
-    if phi_star <0 || phi_star > rad2deg(pi/2)
-        fprintf('Phi_star minore di 0 o maggiore di 90°: %f\n',phi_star);
-        return;
-    end
-
-
-    %formule di inversione e controllo sui parametri trovati
-    tau = (M_star - cosd(phi_star))/(omega_c_star*sind(phi_star));
-    alpha_tau = (cosd(phi_star) - 1/M_star)/(omega_c_star*sind(phi_star));
-
-    alpha = alpha_tau / tau; %ovvia 
-    if min(tau,alpha) < 0
-        fprintf('Valori negativi - alpha: %f; tau: %f\n',alpha,tau);
-        return;
-    end
-    fprintf('==========================================================\n\n');
     % Il polo ad alta frequenza R_high_frequency lo scelgo con una duplice consegna
     %       1. Filtrare il rumore di misura ad alta frequenza, 
     %           evitando che venga amplificato dall'azione derivativa della rete di anticipo
@@ -389,7 +325,7 @@ if(scenario=='B')% Scenario B una rete anticipante
 
     R_high_frequency = 1/(1 + s/4e3);
     fprintf('R_high_frequency: %f\n',1/4e3);
-    RR_d = (1 + tau*s)/(1 + alpha *tau*s)*R_high_frequency;
+    RR_d = tf_rete*R_high_frequency;
     fprintf('==========================================================\n\n');
 end
 
@@ -418,51 +354,16 @@ if(scenario=='C')% Scenario BB = C
     arg_omega_c_star = rad2deg(angle(evalfr(GG_e,j*omega_c_star))); % arg(G(j*omega_c_star))
     phi_star = Mf_star - 180 - arg_omega_c_star;
 
-%!! % 5. Divido equamente il carico su due reti
+    % 5. Divido equamente il carico su due reti
     M_star_1 = sqrt(M_star);
     M_star_2 = sqrt(M_star);
 
     phi_star_1 = phi_star/2;
     phi_star_2 = phi_star/2;
-
-    % 6. Verifico condizioni di ammissibilità per singola rete
-    % Condizioni:
-    %   1. Condizione su fase       : 0 < phi_star_x < 90
-    %   2. Condizione su modulo     : 1 < M_star_x 
-    %   2. Condizione fondamentale  : M_star_x*cosd(phi_star_x) > 1
-
-    fprintf('==========================================================\n');
-    fprintf('=======[Caratteristiche rete 1/2 anticipatrice ]=============\n');
-    fprintf('==========================================================\n');
-    fprintf('Amplificazione a omega_c_star ([%f]): %f\n',omega_c_star,M_star_1);
-    fprintf('Sfasamento a omega_c_star ([%f])    : %f\n',omega_c_star,phi_star_1);
-    fprintf('==========================================================\n');
-    fprintf('==============[Condizioni di ammissibilità ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Condizione su fase         : 0° < phi_star ([%f]) < 90°\n',phi_star_1);
-    fprintf('Condizione su modulo       : 1  < M_star   ([%f])\n',M_star_1);
-    fprintf('Condizione fondamentale    : 1  < M_star*cosd(phi_star) = ([%f])\n',(M_star_1*cosd(phi_star_1)));
-    fprintf('==========================================================\n');
     
-    if M_star_1 < 1
-        fprintf('M_star_x minore di 1: %f\n',M_star_1);
-        return;
-    end
-    if phi_star_1 <0 || phi_star_1 > rad2deg(pi/2)
-        fprintf('Phi_star_x minore di 0 o maggiore di 90°: %f\n',phi_star_1);
-        return;
-    end
-
-
-    %formule di inversione e controllo sui parametri trovati
-    tau = (M_star_1 - cosd(phi_star_1))/(omega_c_star*sind(phi_star_1));
-    alpha_tau = (cosd(phi_star_1) - 1/M_star)/(omega_c_star*sind(phi_star_1));
-
-    alpha = alpha_tau / tau; %ovvia 
-    if min(tau,alpha) < 0
-        fprintf('Valori negativi - alpha: %f; tau: %f\n',alpha,tau);
-        return;
-    end
+    % 6. Verifico condizioni di ammissibilità e restituisco funzioni di trasferimento
+    tf_rete_1 = rete_anticipatrice(omega_c_star,M_star_1,phi_star_1);
+    tf_rete_2 = rete_anticipatrice(omega_c_star,M_star_2,phi_star_2);
     fprintf('==========================================================\n\n');
     % Il polo ad alta frequenza R_high_frequency lo scelgo con una duplice consegna
     %       1. Filtrare il rumore di misura ad alta frequenza, 
@@ -474,138 +375,53 @@ if(scenario=='C')% Scenario BB = C
 
     R_high_frequency = 1/(1 + s/4e3);
     fprintf('R_high_frequency: %f\n',1/4e3);
-    RR_d = ((1 + tau*s)/(1 + alpha * tau*s))^2*R_high_frequency;
+    RR_d = tf_rete_1*tf_rete_2*R_high_frequency;
     fprintf('==========================================================\n\n');
 end
 
 if(scenario=='D')% Scenario D : una rete anticipatrice e una rete ritardatrice
 
-    % Prima rete anticipatrice
-
     % Scelta arbitraria
     % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
-    omega_c_star = omega_c_min*5;
+    omega_c_star_anticipatrice = omega_c_min*5;
+    
+    % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
+    omega_c_star_ritardatrice = omega_c_min*5;
+
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 1; 
-
-
-    % 3. Calcolo amplicazione richiesta dalla rete anticipatrice
-    mag_omega_c_star = abs(evalfr(GG_e,j*omega_c_star)); % |G(j*omega_c_star)|
-    M_star = 1/mag_omega_c_star ;% 10^(-mag_omega_c_star_db/20);
-
-    % 4. Calcolo anticipo che la rete fornisce per raggiungere il margine di
-    arg_omega_c_star = rad2deg(angle(evalfr(GG_e,j*omega_c_star))); % arg(G(j*omega_c_star))
-    phi_star = Mf_star - 180 - arg_omega_c_star;
-
-    % 5. Verifico condizioni di ammissibilità
-    % Condizioni:
-    %   1. Condizione su fase       : 0 < phi_star < 90
-    %   2. Condizione su modulo     : 1 < M_star 
-    %   2. Condizione fondamentale  : M_star*cosd(phi_star) > 1
 
     fprintf('\n==========================================================\n');
     fprintf('============[ Scelta arbitraria ]=========================\n');
     fprintf('==========================================================\n');
-    fprintf('Frequenza di taglio scelta omega_c: %f\n',omega_c_star);
+    fprintf('Frequenza di taglio anticipatrice scelta omega_c: %f\n',omega_c_star_anticipatrice);
+    fprintf('Frequenza di taglio ritardapatrice scelta omega_c: %f\n',omega_c_star_ritardatrice);
     fprintf('Intervallo di frequenze di taglio ammissibili: [%f,%f]\n',omega_c_min,omega_c_max);
     fprintf('Margine di fase scelto Mf_star: %f\n',Mf_star);
     fprintf('Margine di fase minimo Mf_min: %f\n',Mf_min);
     fprintf('==========================================================\n');
-    fprintf('=======[Caratteristiche rete anticipatrice ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Amplificazione a omega_c_star ([%f]): %f\n',omega_c_star,M_star);
-    fprintf('Sfasamento a omega_c_star ([%f])    : %f\n',omega_c_star,phi_star);
-    fprintf('==========================================================\n');
-    fprintf('==============[Condizioni di ammissibilità ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Condizione su fase         : 0° < phi_star ([%f]) < 90°\n',phi_star);
-    fprintf('Condizione su modulo       : 1  < M_star   ([%f])\n',M_star);
-    fprintf('Condizione fondamentale    : 1  < M_star*cosd(phi_star) = ([%f])\n',(M_star*cosd(phi_star)));
-    fprintf('==========================================================\n');
-    if M_star < 1
-        fprintf('M_star minore di 1: %f\n',M_star);
-        return;
-    end
-    if phi_star <0 || phi_star > rad2deg(pi/2)
-        fprintf('Phi_star minore di 0 o maggiore di 90°: %f\n',phi_star);
-        return;
-    end
 
+    % 3.1 Calcolo amplificazione richiesta dalla rete anticipatrice
+    mag_omega_c_star_anticipatrice = abs(evalfr(GG_e,j*omega_c_star_anticipatrice)); % |G(j*omega_c_star)|
+    M_star_anticipatrice = 1/mag_omega_c_star ;% 10^(-mag_omega_c_star_db/20);
 
-    %formule di inversione e controllo sui parametri trovati
-    tau = (M_star - cosd(phi_star))/(omega_c_star*sind(phi_star));
-    alpha_tau = (cosd(phi_star) - 1/M_star)/(omega_c_star*sind(phi_star));
+    % 3.2 Calcolo amplificazione richiesta dalla rete ritardatrice
+    mag_omega_c_star_ritardatrice = abs(evalfr(GG_e,j*omega_c_star_ritardatrice)); % |G(j*omega_c_star)|
+    M_star_ritardatrice = 1/mag_omega_c_star_ritardatrice;% 10^(-mag_omega_c_star_db/20);
 
-    alpha = alpha_tau / tau; %ovvia 
-    if min(tau,alpha) < 0
-        fprintf('Valori negativi - alpha: %f; tau: %f\n',alpha,tau);
-        return;
-    end
-    fprintf('==========================================================\n\n');
+    % 4.1 Calcolo sfasamento che la rete anticipatrice fornisce per raggiungere il margine di
+    arg_omega_c_star_anticipatrice = rad2deg(angle(evalfr(GG_e,j*omega_c_star_anticipatrice))); % arg(G(j*omega_c_star))
+    phi_star_anticipatrice = Mf_star - 180 - arg_omega_c_star_anticipatrice;
     
+    % 4.2 Calcolo sfasamento che la rete ritardatrice fornisce per raggiungere il margine di
+    arg_omega_c_star_ritardatrice = rad2deg(angle(evalfr(GG_e,j*omega_c_star_ritardatrice))); % arg(G(j*omega_c_star))
+    phi_star_ritardatrice = Mf_star - 180 - arg_omega_c_star_ritardatrice;
     
-    
-    % Seconda rete ritardatrice
-
-    % Scelta arbitraria
-    % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
-    omega_c_star_2 = omega_c_star; %più bassa rispetto a quella della prima rete
-    % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
-    Mf_star_2 = Mf_star; 
-
-
-    % 3. Calcolo amplicazione richiesta dalla rete anticipatrice
-    mag_omega_c_star_2 = abs(evalfr(GG_e,j*omega_c_star_2)); % |G(j*omega_c_star)|
-    M_star_2 = 1/mag_omega_c_star_2 ;% 10^(-mag_omega_c_star_db/20);
-
-    % 4. Calcolo anticipo che la rete fornisce per raggiungere il margine di
-    arg_omega_c_star_2 = rad2deg(angle(evalfr(GG_e,j*omega_c_star_2))); % arg(G(j*omega_c_star))
-    phi_star_2 = Mf_star_2 - 180 - arg_omega_c_star_2;
-
-    % 5. Verifico condizioni di ammissibilità
-    % Condizioni:
-    %   1. Condizione su fase       : -90 < phi_star < 0
-    %   2. Condizione su modulo     : 0 < M_star < 1 
-    %   2. Condizione fondamentale  : M_star < cosd(phi_star) 
-
-    fprintf('==========================================================\n');
-    fprintf('============[ Scelta arbitraria ]=========================\n');
-    fprintf('==========================================================\n');
-    fprintf('Frequenza di taglio scelta omega_c: %f\n',omega_c_star_2);
-    fprintf('Intervallo di frequenze di taglio ammissibili: [%f,%f]\n',omega_c_min,omega_c_max);
-    fprintf('Margine di fase scelto Mf_star: %f\n',Mf_star_2);
-    fprintf('Margine di fase minimo Mf_min: %f\n',Mf_min);
-    fprintf('==========================================================\n');
-    fprintf('=======[Caratteristiche rete ritardatrice ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Amplificazione a omega_c_star ([%f]): %f\n',omega_c_star,M_star_2);
-    fprintf('Sfasamento a omega_c_star ([%f])    : %f\n',omega_c_star,phi_star_2);
-    fprintf('==========================================================\n');
-    fprintf('==============[Condizioni di ammissibilità ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Condizione su fase         : -90 < phi_star ([%f]) < 0°\n',phi_star_2);
-    fprintf('Condizione su modulo       : 0   < M_star   ([%f]) < 1\n',M_star_2);
-    fprintf('Condizione fondamentale    : M_star ([%f]) < cosd(phi_star) ([%f])\n',M_star_2,cosd(phi_star_2));
-
-    if  M_star_2 <0 || M_star_2> 1
-        fprintf('M_star minore di 0 o maggiore di 1: %f\n',M_star_2);
-        return;
-    end
-    if phi_star_2 <-rad2deg(pi/2) || phi_star_2 >0
-        fprintf('Phi_star minore di 0 o maggiore di 90°: %f\n',phi_star_2);
-        return;
-    end
-
-    %formule di inversione e controllo sui parametri trovati
-    tau_2 = (cosd(phi_star_2)-1/M_star_2)/(omega_c_star_2*sind(phi_star_2));
-    alpha_tau_2 = (M_star_2 - cosd(phi_star_2))/(omega_c_star_2*sind(phi_star_2));
-
-    alpha_2 = alpha_tau_2 / tau_2; %ovvia 
-    if min(tau_2,alpha_2) < 0
-        fprintf('Valori negativi - alpha: %f; tau: %f\n',alpha_2,tau_2);
-        return;
-    end
-
+    % 5. Verifico condizioni di ammissibilità e restituisco funzioni di trasferimento
+    tf_rete_anticipatrice = rete_anticipatrice(omega_c_star_anticipatrice, ...
+        M_star_anticipatrice,phi_star_anticipatrice);
+    tf_rete_ritardatrice = rete_anticipatrice(omega_c_star_ritardatrice, ...
+        M_star_ritardatrice,phi_star_ritardatrice);
     % Il polo ad alta frequenza R_high_frequency lo scelgo con una duplice consegna
     %       1. Filtrare il rumore di misura ad alta frequenza, 
     %           evitando che venga amplificato dall'azione derivativa della rete di anticipo
@@ -614,139 +430,70 @@ if(scenario=='D')% Scenario D : una rete anticipatrice e una rete ritardatrice
     %           (numero di poli > numero di zeri), garantendone la realizzabilità fisica
     %           e un'adeguata attenuazione alle frequenze molto elevate.
 
+    fprintf('==========================================================\n\n');
     R_high_frequency = 1/(1 + s/4e3);
     fprintf('R_high_frequency: %f\n',1/4e3);
-    RR_d = ((1 + tau*s)/(1 + alpha * tau*s))*((1 + alpha_2*tau*s)/(1 + tau_2*s))*R_high_frequency;
-
+    RR_d =  tf_rete_anticipatrice*tf_rete_ritardatrice*R_high_frequency;
 
 end
 
 if(scenario=='E')% Scenario E : una rete anticipatrice e due rete ritardatrice
 
-    % Prima rete anticipatrice
     
+
     % Scelta arbitraria
     % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
-    omega_c_star = omega_c_min*30;
+    omega_c_star_anticipatrice = omega_c_min*2.5;
+
+    % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
+    omega_c_star_ritardatrice = omega_c_star_anticipatrice / 1.5;
+
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 1; 
 
     fprintf('\n==========================================================\n');
     fprintf('============[ Scelta arbitraria ]=========================\n');
     fprintf('==========================================================\n');
-    fprintf('Frequenza di taglio scelta omega_c: %f\n',omega_c_star);
+    fprintf('Frequenza di taglio anticipatrice scelta omega_c: %f\n',omega_c_star_anticipatrice);
+    fprintf('Frequenza di taglio ritardapatrice scelta omega_c: %f\n',omega_c_star_ritardatrice);
     fprintf('Intervallo di frequenze di taglio ammissibili: [%f,%f]\n',omega_c_min,omega_c_max);
     fprintf('Margine di fase scelto Mf_star: %f\n',Mf_star);
     fprintf('Margine di fase minimo Mf_min: %f\n',Mf_min);
     fprintf('==========================================================\n');
 
-    % 3. Calcolo amplicazione richiesta dalla rete anticipatrice
-    mag_omega_c_star = abs(evalfr(GG_e,j*omega_c_star)); % |G(j*omega_c_star)|
-    M_star = 1/mag_omega_c_star ;% 10^(-mag_omega_c_star_db/20);
+    % 3.1 Calcolo amplificazione richiesta dalla rete anticipatrice
+    mag_omega_c_star_anticipatrice = abs(evalfr(GG_e,j*omega_c_star_anticipatrice)); % |G(j*omega_c_star)|
+    M_star_anticipatrice = 1/mag_omega_c_star_anticipatrice;% 10^(-mag_omega_c_star_db/20);
 
-    % 4. Calcolo anticipo che la rete fornisce per raggiungere il margine di
-    arg_omega_c_star = rad2deg(angle(evalfr(GG_e,j*omega_c_star))); % arg(G(j*omega_c_star))
-    phi_star = Mf_star - 180 - arg_omega_c_star;
+    % 3.2 Calcolo amplificazione richiesta dalla rete ritardatrice
+    mag_omega_c_star_ritardatrice = abs(evalfr(GG_e,j*omega_c_star_ritardatrice)); % |G(j*omega_c_star)|
+    M_star_ritardatrice = 1/mag_omega_c_star_ritardatrice;% 10^(-mag_omega_c_star_db/20);
 
-    % 5. Verifico condizioni di ammissibilità
-    % Condizioni:
-    %   1. Condizione su fase       : 0 < phi_star < 90
-    %   2. Condizione su modulo     : 1 < M_star 
-    %   2. Condizione fondamentale  : M_star*cosd(phi_star) > 1
+    % 4.1 Calcolo sfasamento che la rete anticipatrice fornisce per raggiungere il margine di
+    arg_omega_c_star_anticipatrice = rad2deg(angle(evalfr(GG_e,j*omega_c_star_anticipatrice))); % arg(G(j*omega_c_star))
+    phi_star_anticipatrice = Mf_star - 180 - arg_omega_c_star_anticipatrice;
 
+    % 4.2 Calcolo sfasamento che la rete ritardatrice fornisce per raggiungere il margine di
+    arg_omega_c_star_ritardatrice = rad2deg(angle(evalfr(GG_e,j*omega_c_star_ritardatrice))); % arg(G(j*omega_c_star))
+    phi_star_ritardatrice = Mf_star - 180 - arg_omega_c_star_ritardatrice;
     
-    fprintf('==========================================================\n');
-    fprintf('=======[Caratteristiche rete anticipatrice ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Amplificazione a omega_c_star ([%f]): %f\n',omega_c_star,M_star);
-    fprintf('Sfasamento a omega_c_star ([%f])    : %f\n',omega_c_star,phi_star);
-    fprintf('==========================================================\n');
-    fprintf('==============[Condizioni di ammissibilità ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Condizione su fase         : 0° < phi_star ([%f]) < 90°\n',phi_star);
-    fprintf('Condizione su modulo       : 1  < M_star   ([%f])\n',M_star);
-    fprintf('Condizione fondamentale    : 1  < M_star*cosd(phi_star) = ([%f])\n',(M_star*cosd(phi_star)));
-    fprintf('==========================================================\n');
-    if M_star < 1
-        fprintf('M_star minore di 1: %f\n',M_star);
-        return;
-    end
-    if phi_star <0 || phi_star > rad2deg(pi/2)
-        fprintf('Phi_star minore di 0 o maggiore di 90°: %f\n',phi_star);
-        return;
-    end
+    % 5. Divido equamente il carico su due reti
+    M_star_ritardatrice_1 = sqrt(M_star_ritardatrice);
+    M_star_ritardatrice_2 = sqrt(M_star_ritardatrice);
 
-
-    %formule di inversione e controllo sui parametri trovati
-    tau = (M_star - cosd(phi_star))/(omega_c_star*sind(phi_star));
-    alpha_tau = (cosd(phi_star) - 1/M_star)/(omega_c_star*sind(phi_star));
-
-    alpha = alpha_tau / tau; %ovvia 
-    if min(tau,alpha) < 0
-        fprintf('Valori negativi - alpha: %f; tau: %f\n',alpha,tau);
-        return;
-    end
-    fprintf('==========================================================\n\n');
+    phi_star_ritardatrice_1 = phi_star_ritardatrice/2;
+    phi_star_ritardatrice_2 = phi_star_ritardatrice/2;
     
+    % 6. Verifico condizioni di ammissibilità e restituisco funzioni di trasferimento
+    tf_rete_anticipatrice = rete_anticipatrice(omega_c_star_anticipatrice, ...
+        M_star_anticipatrice,phi_star_anticipatrice);
+
+
+    tf_rete_ritardatrice_1 = rete_anticipatrice(omega_c_star_ritardatrice, ...
+        M_star_ritardatrice_1,phi_star_ritardatrice_1);
+    tf_rete_ritardatrice_2 = rete_anticipatrice(omega_c_star_ritardatrice, ...
+        M_star_ritardatrice_2,phi_star_ritardatrice_2);
     
-    
-    % Seconde rete ritardatrice
-  
-    omega_c_star_2 = omega_c_star/10-15;
-    % 3. Calcolo amplicazione richiesta dalla rete anticipatrice
-    mag_omega_c_star_2 = abs(evalfr(GG_e,j*omega_c_star_2)); % |G(j*omega_c_star)|
-    M_star_2 = 1/mag_omega_c_star_2 ;% 10^(-mag_omega_c_star_db/20);
-
-    % 4. Calcolo anticipo che la rete fornisce per raggiungere il margine di
-    arg_omega_c_star_2 = rad2deg(angle(evalfr(GG_e,j*omega_c_star_2))); % arg(G(j*omega_c_star))
-    phi_star_2 = Mf_star - 180 - arg_omega_c_star_2;
-
-    %!! % 5. Divido equamente il carico su due reti
-    M_star_2_1 = sqrt(M_star_2);
-    M_star_2_2 = sqrt(M_star_2);
-
-    phi_star_2_1 = phi_star_2/2;
-    phi_star_2_2 = phi_star_2/2;
-
-  
-    % 5. Verifico condizioni di ammissibilità
-    % Condizioni:
-    %   1. Condizione su fase       : -90 < phi_star < 0
-    %   2. Condizione su modulo     : 0 < M_star < 1 
-    %   2. Condizione fondamentale  : M_star < cosd(phi_star) 
-
-    
-    fprintf('==========================================================\n');
-    fprintf('=======[Caratteristiche rete 1/2 ritardatrice ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Amplificazione a omega_c_star ([%f]): %f\n',omega_c_star_2,M_star_2_2);
-    fprintf('Sfasamento a omega_c_star ([%f])    : %f\n',omega_c_star_2,phi_star_2_2);
-    fprintf('==========================================================\n');
-    fprintf('==============[Condizioni di ammissibilità ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Condizione su fase         : -90 < phi_star ([%f]) < 0°\n',phi_star_2_2);
-    fprintf('Condizione su modulo       : 0   < M_star   ([%f]) < 1\n',M_star_2_2);
-    fprintf('Condizione fondamentale    : M_star ([%f]) < cosd(phi_star) ([%f])\n',M_star_2_2,cosd(phi_star_2_2));
-
-    if  M_star_2_2 <0 || M_star_2_2> 1
-        fprintf('M_star_2_2 minore di 0 o maggiore di 1: %f\n',M_star_2_2);
-        return;
-    end
-    if phi_star_2_2 <-rad2deg(pi/2) || phi_star_2_2 >0
-        fprintf('Phi_star_2_2 minore di 0 o maggiore di 90°: %f\n',phi_star_2_2);
-        return;
-    end
-
-    %formule di inversione e controllo sui parametri trovati
-    tau_2 = (cosd(phi_star_2_2)-1/M_star_2_2)/(omega_c_star_2*sind(phi_star_2_2));
-    alpha_tau_2 = (M_star_2_2 - cosd(phi_star_2_2))/(omega_c_star_2*sind(phi_star_2_2));
-
-    alpha_2 = alpha_tau_2 / tau_2; %ovvia 
-    if min(tau_2,alpha_2) < 0
-        fprintf('Valori negativi - alpha: %f; tau: %f\n',alpha_2,tau_2);
-        return;
-    end
-
     % Il polo ad alta frequenza R_high_frequency lo scelgo con una duplice consegna
     %       1. Filtrare il rumore di misura ad alta frequenza, 
     %           evitando che venga amplificato dall'azione derivativa della rete di anticipo
@@ -755,16 +502,19 @@ if(scenario=='E')% Scenario E : una rete anticipatrice e due rete ritardatrice
     %           (numero di poli > numero di zeri), garantendone la realizzabilità fisica
     %           e un'adeguata attenuazione alle frequenze molto elevate.
 
+    fprintf('==========================================================\n\n');
     R_high_frequency = 1/(1 + s/4e3);
     fprintf('R_high_frequency: %f\n',1/4e3);
-    RR_d = ((1 + tau*s)/(1 + alpha * tau*s))*(((1 + alpha_2*tau*s)/(1 + tau_2*s))^2)*R_high_frequency;
+    RR_d =  tf_rete_anticipatrice*tf_rete_ritardatrice_1*tf_rete_ritardatrice_2*R_high_frequency;
+
+
 
 
 end
 RR = RR_s*RR_d;
 
 LL = RR*GG; % funzione di anello
-figure(4);
+figure;
 hold on;
 % attenuazione rumore uscita
 patch(Bnd_d_x, Bnd_d_y,'r','FaceAlpha',0.2,'EdgeAlpha',0); 
@@ -777,4 +527,6 @@ patch(Bnd_Ta_x, Bnd_Ta_y,'b','FaceAlpha',0.2,'EdgeAlpha',0);
 margin(LL,{omega_plot_min,omega_plot_max});
 grid on, zoom on;
 patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
+% Salva in formato .fig (riapribile e modificabile in MATLAB)
+%saveas(gcf, 'mio_grafico.fig');
 %

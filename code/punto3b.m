@@ -252,11 +252,12 @@ grid on, zoom on;
 %   esatta per soddisfare i vincoli al millesimo, ma richiedono la verifica 
 %   preventiva di fattibilità matematica.
 
-scenario='A';
+scenario='D';
 
-    fprintf('==========================================================\n');
-    fprintf('========================[ Scentario %c ]===================\n',scenario);
-    fprintf('==========================================================\n');
+fprintf('==========================================================\n');
+fprintf('========================[ Scentario %c ]===================\n',scenario);
+fprintf('==========================================================\n');
+
 if(scenario=='A')% Scenario A : una rete ritardante
 
     % Scelta arbitraria
@@ -545,7 +546,7 @@ margin(LL,{omega_plot_min,omega_plot_max});
 grid on, zoom on;
 patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
 % Salva in formato .fig (riapribile e modificabile in MATLAB)
-saveas(gcf, 'scenario_A.fig');
+%saveas(gcf, 'scenario_A.fig');
 %
 
 

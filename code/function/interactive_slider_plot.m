@@ -120,14 +120,14 @@ function interactive_slider_plot(w_c_min,w_c_max,Mf_min,GG_e,tipo_rete)
         'BackgroundColor', [1 1 1], 'FontWeight', 'bold');
     txt_m_star_val = uicontrol('Parent', pnl, 'Style', 'text', 'String', num2str(m_star_init), ...
         'Position', [150, 270, 80, 30], 'HorizontalAlignment', 'right', ...
-        'BackgroundColor', [1 1 1], 'ForegroundColor', [0.8 0.2 0]);
+        'BackgroundColor', [1 1 1], 'ForegroundColor', [0 0.4 0.8]);
 
     uicontrol('Parent', pnl, 'Style', 'text', 'String', 'Sfasamento rete phi*:', ...
         'Position', [15, 230, 120, 30], 'HorizontalAlignment', 'left', ...
         'BackgroundColor', [1 1 1], 'FontWeight', 'bold');
     txt_phi_star_val = uicontrol('Parent', pnl, 'Style', 'text', 'String', num2str(phi_star_init), ...
         'Position', [150, 230, 80, 30], 'HorizontalAlignment', 'right', ...
-        'BackgroundColor', [1 1 1], 'ForegroundColor', [0.8 0.2 0]);
+        'BackgroundColor', [1 1 1], 'ForegroundColor', [0 0.4 0.8]);
 
     % --- Condizioni RETE
     if tipo_rete=='R'
@@ -201,7 +201,44 @@ function interactive_slider_plot(w_c_min,w_c_max,Mf_min,GG_e,tipo_rete)
         set(txt_Cond_rete, 'String', Cond_rete);
 
         % Aggiornamento colori condizioni
-
+        rosso = [0.8 0 0];
+        blue =[0 0.4 0.8];
+        if tipo_rete=='R'
+            if  M_star <0 || M_star> 1
+                set(txt_Cond_guadagno,'ForegroundColor',rosso);
+            else
+                set(txt_Cond_guadagno,'ForegroundColor',blue);
+            end
+            if phi_star <-rad2deg(pi/2) || phi_star >0
+                set(txt_Cond_sfasamento,'ForegroundColor',rosso);
+            else
+                set(txt_Cond_sfasamento,'ForegroundColor',blue);
+            end
+            if (M_star>cosd(phi_star))
+                set(txt_Cond_rete,'ForegroundColor',rosso);
+            else
+                set(txt_Cond_rete,'ForegroundColor',blue);
+            end
+        else
+            if M_star < 1
+                set(txt_Cond_guadagno,'ForegroundColor',rosso);
+            else 
+                set(txt_Cond_guadagno,'ForegroundColor',blue);
+            end
+            if phi_star <0 || phi_star > rad2deg(pi/2)
+                set(txt_Cond_sfasamento,'ForegroundColor',rosso);
+            else 
+                set(txt_Cond_sfasamento,'ForegroundColor',blue);
+            end
+            if (M_star*cosd(phi_star))<1
+                set(txt_Cond_rete,'ForegroundColor',rosso);
+            else 
+                set(txt_Cond_rete,'ForegroundColor',blue);
+            end
+        end
+        set(txt_Cond_guadagno, 'String', Cond_guadagno);
+        set(txt_Cond_sfasamento, 'String', Cond_sfasamento);
+        set(txt_Cond_rete, 'String', Cond_rete);
         %qui mappatura ?
         set(tuningPoint, 'XData', M_star, 'YData', phi_star);
         if tipo_rete == 'R'

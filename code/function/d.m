@@ -10,4 +10,4 @@ patches.n = b_rum_n;
 patches.t = b_T_a_5;
 patches.m = b_Mrg_f;
 
-scenari('A',GG_e,pathces);
+scenari(magnitude,phase,pathces);

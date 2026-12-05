@@ -13,7 +13,7 @@ w       = imag(pp(1));
 rho     = w_n;
 theta   = acos(xi);
 
-r_arc = 1.5;    % Raggio visivo dell'arco
+r_arc = 1.5;                        % Raggio visivo dell'arco
 theta_vec = linspace(0, theta, 50); % vettore coordinate tratti arco
 
 % grafici informativi
@@ -60,7 +60,7 @@ xline(info_5.SettlingTime, 'g:', 'LineWidth', 0.4);
 yline(yy_regime*(1+ S_percentuale/100), 'm:', 'LineWidth', 0.4);
 xline(T_y_max, 'm:', 'LineWidth', 0.4);
 
-title('Risposta al gradino');
+title('Risposta ad un gradino unitario');
 legend('y(t)', 'Regime', '+1%', '-1%', '+5%', '-5%', ...
     'T_a_1', 'T_a_1', 'S%', 'T_y_max');
 

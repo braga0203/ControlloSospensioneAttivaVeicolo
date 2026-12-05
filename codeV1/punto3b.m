@@ -19,13 +19,12 @@ G_0 = abs(evalfr(GG,0));
 G_omega_d_MAX = abs(evalfr(GG,j*omega_d_MAX)); 
 
 if scenario_errore_regime=='A'
-    k = mu_s_dist/G_omega_d_MAX;
     if(ingresso =='G')
-        RR_s=k/s;
+        RR_s=1/s;
     elseif (ingresso == 'R')
-        RR_s=k/s^2;
+        RR_s=1/s^2;
     elseif (ingresso == 'P')
-        RR_s=k/s^3;
+        RR_s=1/s^3;
     end
 else
     %guadagno regolatore statico
@@ -51,7 +50,7 @@ patch(Bnd_n_x, Bnd_n_y,'r','FaceAlpha',0.2,'EdgeAlpha',0);
 patch(Bnd_Ta_x, Bnd_Ta_y,'b','FaceAlpha',0.2,'EdgeAlpha',0);
 
 % Diagramma con margini
-margin(GG_e,{omega_plot_min,omega_plot_max});
+[magnitude,phase,w] = bode(GG_e,{omega_plot_min,omega_plot_max});
 
 % specifica margine di fase
 patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);

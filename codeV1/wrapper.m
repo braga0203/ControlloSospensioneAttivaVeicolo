@@ -4,4 +4,4 @@ punto1;
 punto2;
 punto3a;
 punto3b;
-punto3c;
+%punto3c;

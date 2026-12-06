@@ -45,7 +45,8 @@ function scenariGrefici(fig,patches,infoBode)
     hold(ax1,'on');
 
     % 3. Funzione anello candidata
-    L_Modulo = semilogx(ax1,NaN,NaN,'Color',[1, 0.5, 0], 'LineWidth', 1);
+    L_Modulo = semilogx(ax1,NaN,NaN,'Color',[1, 0.5, 0], 'LineWidth', 1, ...
+        'Tag','L_Modulo');
 
     % 1.2 Grafico FASE
     G_Fase = semilogx(ax2, guadagno_X,fase_Y, 'r-', 'LineWidth', 1);
@@ -60,6 +61,7 @@ function scenariGrefici(fig,patches,infoBode)
 
     % 3. Funzione anello candidata
     hold(ax2,'on');
-    L_Fase = semilogx(ax2,  NaN,NaN, 'Color',[1, 0.5, 0], 'LineWidth', 1);
+    L_Fase = semilogx(ax2,  NaN,NaN, 'Color',[1, 0.5, 0], 'LineWidth', 1, ...
+        'Tag','L_Fase');
 
 end

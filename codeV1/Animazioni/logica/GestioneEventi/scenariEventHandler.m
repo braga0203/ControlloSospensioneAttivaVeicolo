@@ -6,6 +6,7 @@ function scenariEventHandler(fig,specifiche)
 
     %Gestione eventi Pannello di Controllo
     bottoni = findobj(pnlCntrl, 'Style', 'pushbutton');
-    set(bottoni, 'Callback', @(src,evt)modifica_RD(src,evt,pnlCntrl,pnlPlots,specifiche));
+    set(bottoni, 'Callback', ...
+        @(src,evt)modifica_RD(src,evt,fig,pnlCntrl,pnlPlots,specifiche));
     
 end

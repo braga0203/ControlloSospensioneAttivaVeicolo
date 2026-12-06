@@ -9,42 +9,20 @@ end
 arguments (Output)
     tf_rete
 end
-
-    % Verifico condizioni di ammissibilità
-    % Condizioni:
-    %   1. Condizione su fase       : -90 < phi_star < 0
-    %   2. Condizione su modulo     : 0 < M_star < 1 
-    %   2. Condizione fondamentale  : M_star < cosd(phi_star) 
-
-    fprintf('==========================================================\n');
-    fprintf('=======[Caratteristiche rete ritardatrice ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Amplificazione a omega_c_star ([%f]): %f\n',omega_c_star,M_star);
-    fprintf('Sfasamento a omega_c_star ([%f])    : %f\n',omega_c_star,phi_star);
-    fprintf('==========================================================\n');
-    fprintf('==============[Condizioni di ammissibilità ]==============\n');
-    fprintf('==========================================================\n');
-    fprintf('Condizione su fase         : -90 < phi_star ([%f]) < 0°\n',phi_star);
-    fprintf('Condizione su modulo       : 0   < M_star   ([%f]) < 1\n',M_star);
-    fprintf('Condizione fondamentale    : M_star ([%f]) < cosd(phi_star) ([%f])\n',M_star,cosd(phi_star));
-
+    tf_rete=1;
     if  M_star <0 || M_star> 1
-        fprintf('M_star minore di 0 o maggiore di 1: %f\n',M_star);
-        return;
+         return;
     end
     if phi_star <-rad2deg(pi/2) || phi_star >0
-        fprintf('Phi_star minore di 0 o maggiore di 90°: %f\n',phi_star);
         return;
     end
 
-    %formule di inversione e controllo sui parametri trovati
     tau = (cosd(phi_star)-1/M_star)/(omega_c_star*sind(phi_star));
     alpha_tau = (M_star - cosd(phi_star))/(omega_c_star*sind(phi_star));
 
     alpha = alpha_tau / tau; %ovvia 
     if min(tau,alpha) < 0
-        fprintf('Valori negativi - alpha: %f; tau: %f\n',alpha,tau);
-        return;
+       return;
     end
     s=tf('s');
     tf_rete=(1 + alpha * tau*s)/(1 + tau*s);  

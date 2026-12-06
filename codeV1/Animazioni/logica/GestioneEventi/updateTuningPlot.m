@@ -1,4 +1,12 @@
-function updateTuningPlot(fig,tipo_rete,GG_e,pnlPlots)
+function updateTuningPlot(fig,fig_scenario,tipo_rete,pnlPlots)
+    regolatore = fig_scenario.UserData.regolatore;    
+    
+    GG_e_eq = regolatore.estesa;
+    for k = 1:(regolatore.current - 1)
+        if ~strcmp(regolatore.Reti(k).tipo, 'N')
+            GG_e_eq = GG_e_eq * regolatore.Reti(k).tf;
+        end
+    end
     sld_wc              = findobj(fig, 'Tag', 'sld_wc');
     sld_mf              = findobj(fig, 'Tag', 'sld_mf');
 
@@ -30,8 +38,8 @@ function updateTuningPlot(fig,tipo_rete,GG_e,pnlPlots)
     w_c = get(sld_wc, 'Value');
     M_f = get(sld_mf, 'Value');
     
-    M_star = 1 / (abs(evalfr(GG_e, 1i*w_c)));
-    phi_star = M_f - 180 - rad2deg(angle(evalfr(GG_e, 1i*w_c)));
+    M_star = 1 / (abs(evalfr(GG_e_eq, 1i*w_c)));
+    phi_star = M_f - 180 - rad2deg(angle(evalfr(GG_e_eq, 1i*w_c)));
     
     set(txt_wc_val, 'String', sprintf('%.2f rad/s', w_c));
     set(txt_mf_val, 'String', sprintf('%.1f°', M_f));
@@ -51,7 +59,6 @@ function updateTuningPlot(fig,tipo_rete,GG_e,pnlPlots)
     
     rosso = [0.8 0 0];
     blue  = [0 0.4 0.8];
-    
     if tipo_rete == 'R'
         if M_star < 0 || M_star > 1
             set(txt_Cond_guadagno, 'ForegroundColor', rosso);
@@ -86,6 +93,16 @@ function updateTuningPlot(fig,tipo_rete,GG_e,pnlPlots)
         end
     end
     
+    % Verifica se tutte le etichette hanno il ForegroundColor pari a blue
+    if isequal(txt_Cond_guadagno.ForegroundColor, blue) && ...
+        isequal(txt_Cond_sfasamento.ForegroundColor, blue) && ...
+        isequal(txt_Cond_rete.ForegroundColor, blue)
+    
+        set(btnInvia, 'Enable', 'on');
+    else
+        set(btnInvia, 'Enable', 'off');
+    end
+    
     set(txt_Cond_guadagno, 'String', Cond_guadagno);
     set(txt_Cond_sfasamento, 'String', Cond_sfasamento);
     set(txt_Cond_rete, 'String', Cond_rete);
@@ -108,8 +125,8 @@ function updateTuningPlot(fig,tipo_rete,GG_e,pnlPlots)
         phi_vec = linspace(-90, 0, 100);
         M_lim = cosd(phi_vec);
     
-        ALPHATAU_X = [M_lim, 0, 0];
-        ALPHATAU_Y = [phi_vec, 0, -89];
+        ALPHATAU_X = [M_lim, 1, 1];
+        ALPHATAU_Y = [phi_vec, -90, -90];
     else
         xlim(ax, [0.9, 15]);
         ylim(ax, [-10, 100]);
@@ -137,5 +154,11 @@ function updateTuningPlot(fig,tipo_rete,GG_e,pnlPlots)
     
     drawnow limitrate;
 
-    updatePannelloBode(pnlPlots);
+    if tipo_rete == 'R'
+        tf_rete = rete_ritardatrice(w_c,M_star,phi_star);
+    else
+        tf_rete = rete_anticipatrice(w_c,M_star,phi_star);
+    end
+
+    updatePannelloBode(pnlPlots,fig_scenario,tf_rete);
 end

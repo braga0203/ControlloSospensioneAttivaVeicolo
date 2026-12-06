@@ -1,64 +1,76 @@
-function modifica_RD(src,evt,pnlControls,pnlPlots,specifiche)
-    % valori bottoni
-    if  src.Value==0
-        tipo_rete='A';
+function modifica_RD(src, evt,fig, pnlControls, pnlPlots, specifiche)
+    regolatore = fig.UserData.regolatore;    
+    % Valori bottoni
+    if src.Value == 0
+        tipo_rete = 'A';
     else 
-        tipo_rete='R';
+        tipo_rete = 'R';
     end
     versione = src.String;
     
-    % elementi grafici modificati
+    % Elementi grafici modificati
     lblReti = findobj(pnlControls, 'Tag', 'lblRetiDisplay');
-    if(versione=='+')
 
-        reti = lblReti.UserData; % Extract existing cell array
-
-        % Check upper limit (Max 5 elements)
-        if numel(reti) >= 5
+    % Ramo AGGIUNTA (+)
+    if strcmp(versione, '+')
+        % Verifica limite massimo di 5 reti direttamente su regolatore.current
+        if regolatore.current > 5
             msgbox('Limite massimo di 5 reti compensatrici raggiunto!', 'Attenzione', 'warn');
             return;
         end
-        tuningRete(pnlPlots,tipo_rete,specifiche);
 
-        % Add new network element (struct or string)
-        idx = numel(reti) + 1;
-        nuova_Rete.stampa = sprintf('Rete %d: Tipo %s', idx, tipo_rete);
-        nuova_Rete.tipo = tipo_rete;
-        reti{end+1} = nuova_Rete;
-
-        % Store updated data back into UserData and update display text
-        lblReti.UserData = reti;
-        %updateLabelDisplay();
+        % Apre la finestra di tuning passando fig come riferimento principale
+        tuningRete(fig, pnlPlots, tipo_rete, specifiche);
     end
-    if(versione=='-')
-        reti = lblReti.UserData;
-        value = src.Value;
-        if value==1
-            tipo_cercato='R';
-        else
-            tipo_cercato='A';
-        end
 
-        % Check lower limit
-        if isempty(reti)
-            return;
+    if strcmp(versione, '-')
+        % Determina il tipo di rete da rimuovere in base al valore del pulsante
+        if src.Value == 1
+            tipo_cercato = 'R'; % Lag
+        else
+            tipo_cercato = 'A'; % Lead
         end
-    
-        % Trova gli indici di tutte le reti che corrispondono a tipo_cercato
-        idx_match = find(arrayfun(@(x) strcmp(x{1}.tipo, tipo_cercato), reti));
         
-        if ~isempty(idx_match)
-            target_idx = idx_match(end); % Prende l'ultimo indice trovato
-            reti(target_idx) = [];   % Rimuove l'elemento
-
-            % Aggiorna UserData e ridisegna la label
-            lblReti.UserData = reti;
-            %updateLabelDisplay();
-        else
-            fprintf('Nessuna rete di tipo %s da rimuovere.\n', tipo_cercato);
+        % 1. Cerca l'ultimo indice in regolatore.Reti corrispondente a tipo_cercato
+        idx_match = [];
+        for i = 1:numel(regolatore.Reti)
+            if strcmp(regolatore.Reti(i).tipo, tipo_cercato)
+                idx_match = i; % Mantiene l'ultimo indice trovato
+            end
         end
-        % Store updated data back into UserData and update display text
-        lblReti.UserData = reti;
-        updateLabelDisplay();
+
+        % 2. Se è stata trovata una rete del tipo richiesto, la rimuove
+        if ~isempty(idx_match)
+            % Ripristina la funzione di trasferimento unitaria e il tipo inattivo 'N'
+            regolatore.Reti(idx_match).tf   = tf(1);
+            regolatore.Reti(idx_match).tipo = 'N';
+
+            % Compattazione/Riorganizzazione dell'array per non lasciare "buchi"
+            % Shift a sinistra di tutti gli elementi successivi a idx_match
+            for k = idx_match:(numel(regolatore.Reti) - 1)
+                regolatore.Reti(k) = regolatore.Reti(k+1);
+            end
+            % Resetta l'ultimo elemento ripristinandolo inattivo
+            regolatore.Reti(end).tf   = tf(1);
+            regolatore.Reti(end).tipo = 'N';
+
+            % Decrementa il puntatore alle reti attive
+            if regolatore.current > 1
+                regolatore.current = regolatore.current - 1;
+            end
+
+            % Sincronizza anche UserData di lblReti se utilizzato
+            if iscell(lblReti.UserData) && ~isempty(lblReti.UserData)
+                % Rimuove l'ultimo elemento dalla cell array UserData
+                lblReti.UserData(end) = [];
+            end
+            fig.UserData.regolatore = regolatore;
+            % 3. Aggiorna l'interfaccia grafica e i diagrammi di Bode
+            aggiorna_lista(fig2, regolatore);
+            updatePannelloBode(pnlPlots, regolatore);
+        else
+            msgbox(sprintf('Nessuna Rete di Tipo %s da rimuovere!', tipo_cercato), ...
+                   'Info', 'help');
+        end
     end
 end

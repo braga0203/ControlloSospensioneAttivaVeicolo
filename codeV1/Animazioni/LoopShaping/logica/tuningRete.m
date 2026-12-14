@@ -1,5 +1,5 @@
-function tuningRete(fig_scenario,pnlPlots,tipo_rete,specifiche)
-    
+function tuningRete(fig_scenario,tipo_rete,specifiche)
+
     if(tipo_rete=='A')
         nome_rete ='RETE ANTICIPATRICE';
     else
@@ -18,6 +18,6 @@ function tuningRete(fig_scenario,pnlPlots,tipo_rete,specifiche)
     tuningGUI(fig,fig_scenario,tipo_rete,specifiche);
     
     % gestione eventi
-    tuningEventHandler(fig,fig_scenario,tipo_rete,pnlPlots);
+    tuningEventHandler(fig,fig_scenario,tipo_rete);
 
 end

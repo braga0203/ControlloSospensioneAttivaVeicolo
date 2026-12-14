@@ -1,10 +1,11 @@
-function updatePannelloBode(pnlPlots,fig,tf_rete)
+function updatePannelloBode(fig,tf_rete)
     %R_1 = regolatore.RR_d_1;
     %R_2 = regolatore.RR_d_2;
     %R_3 = regolatore.RR_d_3;
     %R_4 = regolatore.RR_d_4;
     %R_5 = regolatore.RR_d_5;
-   % 
+    % 
+    pnlPlots = findobj(fig, 'Title', 'Diagramma Bode');
     regolatore = fig.UserData.regolatore;    
     
     GG_e_eq = regolatore.estesa;

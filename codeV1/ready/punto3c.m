@@ -13,15 +13,12 @@ T_simulation = 2*T_star;
 plot(t_step,y_step,'b');
 grid on, zoom on, hold on;
 
-
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%% Calcolare e graficare risposta a gradino sistema retroazionato %%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %zone proibite S% e T_a nel dominio del tempo
 LV = evalfr(WW*FF,0);
-
 
 % vincolo sovraelongazione
 patch([0,T_simulation,T_simulation,0],[LV*(1+S_star/100),LV*(1+S_star/100),LV*2,LV*2],'r','FaceAlpha',0.3,'EdgeAlpha',0.5);

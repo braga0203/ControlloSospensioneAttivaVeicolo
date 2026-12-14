@@ -1,4 +1,5 @@
 function aggiungi_rete(fig, fig2, tipo_rete)
+
     regolatore = fig2.UserData.regolatore;  
     sld_wc = findobj(fig, 'Tag', 'sld_wc');
     sld_mf = findobj(fig, 'Tag', 'sld_mf');
@@ -34,13 +35,9 @@ function aggiungi_rete(fig, fig2, tipo_rete)
     % Persistenza in UserData
     fig2.UserData.regolatore = regolatore;
 
-    pnlPlots = findobj(fig2, 'Tag', 'pnlPlots');
-    if isempty(pnlPlots)
-        pnlPlots = findobj(fig2, 'Title', 'Diagramma Bode');
-    end
     
     delete(fig); 
     
     aggiorna_lista(fig2);
-    updatePannelloBode(pnlPlots, fig2,tf_rete);
+    updatePannelloBode(fig2,tf_rete);
 end

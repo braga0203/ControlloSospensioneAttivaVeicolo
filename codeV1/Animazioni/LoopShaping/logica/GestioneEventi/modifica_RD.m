@@ -1,5 +1,7 @@
-function modifica_RD(src, evt,fig, pnlControls, pnlPlots, specifiche)
+function modifica_RD(src, evt,fig, specifiche)
     regolatore = fig.UserData.regolatore;    
+
+    pnlControls = findobj(fig, 'Title', 'Pannello di Controllo');
     % Valori bottoni
     if src.Value == 0
         tipo_rete = 'A';
@@ -20,7 +22,7 @@ function modifica_RD(src, evt,fig, pnlControls, pnlPlots, specifiche)
         end
 
         % Apre la finestra di tuning passando fig come riferimento principale
-        tuningRete(fig, pnlPlots, tipo_rete, specifiche);
+        tuningRete(fig,tipo_rete, specifiche);
     end
 
     if strcmp(versione, '-')
@@ -66,8 +68,8 @@ function modifica_RD(src, evt,fig, pnlControls, pnlPlots, specifiche)
             end
             fig.UserData.regolatore = regolatore;
             % 3. Aggiorna l'interfaccia grafica e i diagrammi di Bode
-            aggiorna_lista(fig2, regolatore);
-            updatePannelloBode(pnlPlots, regolatore);
+            aggiorna_lista(fig);
+            updatePannelloBode(fig,tf(1));
         else
             msgbox(sprintf('Nessuna Rete di Tipo %s da rimuovere!', tipo_cercato), ...
                    'Info', 'help');

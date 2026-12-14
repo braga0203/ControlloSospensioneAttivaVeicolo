@@ -1,4 +1,6 @@
-function updateTuningPlot(fig,fig_scenario,tipo_rete,pnlPlots)
+function updateTuningPlot(fig,fig_scenario,tipo_rete)
+
+    pnlPlots = findobj(fig_scenario, 'Title', 'Diagramma Bode');   
     regolatore = fig_scenario.UserData.regolatore;    
     
     GG_e_eq = regolatore.estesa;
@@ -122,7 +124,7 @@ function updateTuningPlot(fig,fig_scenario,tipo_rete,pnlPlots)
         sfasamento_2_X = [0, 0, m_star_max, m_star_max];
         sfasamento_2_Y = [0, 180, 180, 0];
     
-        phi_vec = linspace(-90, 0, 100);
+        phi_vec = linspace(-90, 0, 1000);
         M_lim = cosd(phi_vec);
     
         ALPHATAU_X = [M_lim, 1, 1];
@@ -140,11 +142,11 @@ function updateTuningPlot(fig,fig_scenario,tipo_rete,pnlPlots)
         sfasamento_2_X = [0, 0, m_star_max, m_star_max];
         sfasamento_2_Y = [90, 180, 180, 90];
     
-        phi_vec = linspace(0, 89, 100);
+        phi_vec = linspace(0, 89.9, 1000);
         M_lim   = 1 ./ cosd(phi_vec);
     
         ALPHATAU_X = [1, M_lim, 1];
-        ALPHATAU_Y = [0, phi_vec, 89];
+        ALPHATAU_Y = [0, phi_vec, 90];
     end
     
     set(c_Guadagno, 'XData', guadagno_X, 'YData', guadagno_Y);
@@ -160,5 +162,5 @@ function updateTuningPlot(fig,fig_scenario,tipo_rete,pnlPlots)
         tf_rete = rete_anticipatrice(w_c,M_star,phi_star);
     end
 
-    updatePannelloBode(pnlPlots,fig_scenario,tf_rete);
+    updatePannelloBode(fig_scenario,tf_rete);
 end

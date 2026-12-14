@@ -78,4 +78,4 @@ fprintf('Tempo di picco:\t\t\t%.4f s\n', T_y_max);
 fprintf('Sovraelongazione percentuale:\t%.2f %%\n', S_percentuale);
 fprintf('==============================================\n');
 
-punto2_extra;
+%% Grafici in punto2_extra;

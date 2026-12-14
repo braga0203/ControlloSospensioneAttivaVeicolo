@@ -3,7 +3,7 @@
 
 %% PROGETTAZIONE del regolatori
 
-addpath('function');
+addpath('C:\Users\braga\Documents\Matlab\Unibo\ControlliAutomatici\Autonomia_Esercitazioni\Controllo_sospensione_attiva_veicolo\codeV1\function');
 
 % Variabile complessa
 s=tf('s');
@@ -38,7 +38,6 @@ GG_e = RR_s*GG;
 
 % Grafico sistema esteso
 figure(4);
-hold on;
 
 % specifica rumore uscita
 patch(Bnd_d_x, Bnd_d_y,'r','FaceAlpha',0.2,'EdgeAlpha',0); 
@@ -50,7 +49,8 @@ patch(Bnd_n_x, Bnd_n_y,'r','FaceAlpha',0.2,'EdgeAlpha',0);
 patch(Bnd_Ta_x, Bnd_Ta_y,'b','FaceAlpha',0.2,'EdgeAlpha',0);
 
 % Diagramma con margini
-[magnitude,phase,w] = bode(GG_e,{omega_plot_min,omega_plot_max});
+%[magnitude,phase,w] = bode(GG_e,{omega_plot_min,omega_plot_max});
+margin(GG_e,{omega_plot_min,omega_plot_max});
 
 % specifica margine di fase
 patch(Bnd_Mf_x, Bnd_Mf_y,'g','FaceAlpha',0.2,'EdgeAlpha',0);
@@ -72,9 +72,6 @@ if(scenario=='A')% Scenario A : una rete ritardante
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 5; 
 
-    fprintf('==========================================================\n');
-    fprintf('============[ Scelta arbitraria ]=========================\n');
-    fprintf('==========================================================\n');
     fprintf('Frequenza di taglio scelta omega_c: %f\n',omega_c_star);
     fprintf('Intervallo di frequenze di taglio ammissibili: [%f,%f]\n',omega_c_min,omega_c_max);
     fprintf('Margine di fase scelto Mf_star: %f\n',Mf_star);
@@ -114,9 +111,6 @@ if(scenario=='B')% Scenario B una rete anticipante
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 5; 
 
-    fprintf('\n==========================================================\n');
-    fprintf('============[ Scelta arbitraria ]=========================\n');
-    fprintf('==========================================================\n');
     fprintf('Frequenza di taglio scelta omega_c: %f\n',omega_c_star);
     fprintf('Intervallo di frequenze di taglio ammissibili: [%f,%f]\n',omega_c_min,omega_c_max);
     fprintf('Margine di fase scelto Mf_star: %f\n',Mf_star);
@@ -155,9 +149,6 @@ if(scenario=='C')% Scenario BB = C
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 5; 
     
-    fprintf('\n==========================================================\n');
-    fprintf('============[ Scelta arbitraria ]=========================\n');
-    fprintf('==========================================================\n');
     fprintf('Frequenza di taglio scelta omega_c: %f\n',omega_c_star);
     fprintf('Intervallo di frequenze di taglio ammissibili: [%f,%f]\n',omega_c_min,omega_c_max);
     fprintf('Margine di fase scelto Mf_star: %f\n',Mf_star);
@@ -209,9 +200,6 @@ if(scenario=='D')% Scenario D : una rete anticipatrice e una rete ritardatrice
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 5; 
 
-    fprintf('\n==========================================================\n');
-    fprintf('============[ Scelta arbitraria ]=========================\n');
-    fprintf('==========================================================\n');
     fprintf('Frequenza di taglio anticipatrice scelta omega_c: %f\n',omega_c_star_anticipatrice);
     fprintf('Frequenza di taglio ritardapatrice scelta omega_c: %f\n',omega_c_star_ritardatrice);
     fprintf('Intervallo di frequenze di taglio ammissibili: [%f,%f]\n',omega_c_min,omega_c_max);
@@ -257,7 +245,6 @@ end
 
 if(scenario=='E')% Scenario E : una rete anticipatrice e due rete ritardatrice
 
-    
 
     % Scelta arbitraria
     % 1. Pulsazione di taglio nel range ammissibile [w_c_min,w_c_max]
@@ -270,9 +257,6 @@ if(scenario=='E')% Scenario E : una rete anticipatrice e due rete ritardatrice
     % 2. Margine di fase nel range ammissibile: [Mf_star > Mf_min]
     Mf_star = Mf_min + 5; 
 
-    fprintf('\n==========================================================\n');
-    fprintf('============[ Scelta arbitraria ]=========================\n');
-    fprintf('==========================================================\n');
     fprintf('Frequenza di taglio anticipatrice scelta omega_c: %f\n',omega_c_star_anticipatrice);
     fprintf('Frequenza di taglio ritardapatrice scelta omega_c: %f\n',omega_c_star_ritardatrice);
     fprintf('Intervallo di frequenze di taglio ammissibili: [%f,%f]\n',omega_c_min,omega_c_max);
